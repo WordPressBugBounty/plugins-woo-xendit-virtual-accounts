@@ -8,7 +8,7 @@ class WC_Xendit_Payment_Session_Gateway extends WC_Payment_Gateway
     const DEFAULT_CHECKOUT_FLOW = 'CHECKOUT_PAGE';
     const DEFAULT_EXTERNAL_ID_VALUE = 'woocommerce-xendit';
 
-    const API_KEY_FIELDS = array('dummy_api_key', 'dummy_secret_key', 'dummy_api_key_dev', 'dummy_secret_key_dev');
+    const API_KEY_FIELDS = array('dummy_secret_key', 'dummy_secret_key_dev');
     /**
      * @var WC_Xendit_Payment_Session_Gateway
      */
@@ -46,9 +46,6 @@ class WC_Xendit_Payment_Session_Gateway extends WC_Payment_Gateway
 
     /** @var string $enable_xenplatform */
     public $enable_xenplatform;
-
-    /** @var string $publishable_key */
-    public $publishable_key;
 
     /** @var string $secret_key */
     public $secret_key;
@@ -125,7 +122,6 @@ class WC_Xendit_Payment_Session_Gateway extends WC_Payment_Gateway
         $this->enable_xenplatform = $this->for_user_id ? 'yes' : $this->get_option('enable_xenplatform');
 
         // API Key
-        $this->publishable_key = $this->developmentmode == 'yes' ? $this->get_option('api_key_dev') : $this->get_option('api_key');
         $this->secret_key = $this->developmentmode == 'yes' ? $this->get_option('secret_key_dev') : $this->get_option('secret_key');
 
         $this->oauth_data = WC_Xendit_Oauth::getXenditOAuth();
@@ -688,24 +684,6 @@ class WC_Xendit_Payment_Session_Gateway extends WC_Payment_Gateway
     public function get_xendit_option(string $key)
     {
         return $this->get_option($key);
-    }
-
-    /**
-     * @param $public_key
-     * @param $public_key_dev
-     * @return true
-     */
-    public function update_public_keys($public_key, $public_key_dev): bool
-    {
-        if (!empty($public_key)) {
-            $this->update_option('api_key', $public_key);
-        }
-
-        if (!empty($public_key_dev)) {
-            $this->update_option('api_key_dev', $public_key_dev);
-        }
-
-        return true;
     }
 
     /**

@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 Plugin Name: Xendit Payment
 Plugin URI: https://wordpress.org/plugins/woo-xendit-virtual-accounts
 Description: Accept payments with Xendit. Seamlessly integrated into WooCommerce.
-Version: 8.1.0
+Version: 8.2.0
 Requires Plugins: woocommerce
 Text Domain: woo-xendit-virtual-accounts
 Domain Path: /languages
@@ -17,7 +17,7 @@ License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 */
 
-define('WC_XENDIT_PG_VERSION', '8.1.0');
+define('WC_XENDIT_PG_VERSION', '8.2.0');
 define('WC_XENDIT_PG_MAIN_FILE', __FILE__);
 define('WC_XENDIT_PG_PLUGIN_PATH', untrailingslashit(plugin_dir_path(__FILE__)));
 
@@ -322,6 +322,23 @@ function xendit_payment_init()
 
         header("HTTP/1.1 {$result['status_code']} {$result['status_text']}");
         die(json_encode($result['body'], JSON_PRETTY_PRINT));
+    }
+
+    // Overwrite stored public API keys once; they are no longer used
+    add_action('init', 'xendit_deprecate_public_key');
+    function xendit_deprecate_public_key()
+    {
+        $settings = get_option(WC_Xendit_Oauth::GATEWAY_SETTINGS_OPTION);
+
+        if (empty($settings) || !is_array($settings) || !empty($settings['is_the_public_key_already_removed'])) {
+            return;
+        }
+
+        $settings['api_key'] = 'deprecated';
+        $settings['api_key_dev'] = 'deprecated';
+        $settings['is_the_public_key_already_removed'] = true;
+
+        update_option(WC_Xendit_Oauth::GATEWAY_SETTINGS_OPTION, $settings);
     }
 
     // register jquery and style on initialization

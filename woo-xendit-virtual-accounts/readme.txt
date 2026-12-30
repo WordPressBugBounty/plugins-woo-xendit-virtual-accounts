@@ -2,8 +2,8 @@
 Contributors: tpixendit
 Tags: xendit, payment, payment gateway, payment, southeast asia
 Requires at least: 4.9
-Tested up to: 6.9
-Stable tag: 8.1.0
+Tested up to: 7.2
+Stable tag: 8.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,12 +45,16 @@ To enrich the eCommerce experience, Xendit-WooCommerce plugin allows secure onli
 3. Activate the plugin through the 'Plugins' menu in WordPress.
 4. Navigate to WooCommerce -> Settings -> Payments (tab) in your WordPress dashboard.
 5. Enable `Xendit – Payment Gateway` & click Manage.
-5. Fill out all the required details including your Public & Secret API Key which can be found in your Xendit dashboard (https://dashboard.xendit.co/settings/developers#api-keys). You can toggle between Test or Live Environment, then save your changes.
+5. Fill out all the required details including your Secret API Key which can be found in your Xendit dashboard (https://dashboard.xendit.co/settings/developers#api-keys). You can toggle between Test or Live Environment, then save your changes.
 6. Navigate back to the Payments (tab) page & toggle all the Xendit Payment Gateways that you want to enable.
 7. You may also manually change each Payment Gateway's name & description (by clicking the Manage button) that will appear in your checkout page.
 8. Adjust your settings and save. You can see the new payment options by viewing your WooCommerce checkout page while you have items in the cart.
 
 == Changelog ==
+= 8.2.0 =
+- Enhancement: Remove the public API key from the settings page, it is no longer required to connect to Xendit
+- Note: Public API keys already saved in the store will be replaced with `deprecated`
+
 = 8.1.0 =
 - Enhancement: Integration notification signatures are now verified and fetched from Xendit's JWKS endpoint
 - Note: The server must allow outbound HTTPS requests, otherwise payment notifications will be rejected

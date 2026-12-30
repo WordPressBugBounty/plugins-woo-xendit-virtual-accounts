@@ -6,10 +6,11 @@ if ($this->is_connected) : ?>
     <?php $this->show_merchant_info(); ?>
 
     <?php
-    // Remove secret key settings if merchant connected via OAuth
+    // Remove API key settings if merchant connected via OAuth
     if (empty($this->get_option('secret_key')) && empty($this->get_option('secret_key_dev'))) {
         unset($this->form_fields['dummy_secret_key']);
         unset($this->form_fields['dummy_secret_key_dev']);
+        unset($this->form_fields['api_keys_help_text']);
     }
     ?>
 
@@ -299,9 +300,7 @@ if ($this->is_connected) : ?>
         );
 
         // Overwrite default value
-        $("#woocommerce_<?php echo esc_html($this->id) ?>_dummy_api_key").val("<?php echo esc_html($this->generateStarChar(strlen($this->get_option('api_key')))); ?>");
         $("#woocommerce_<?php echo esc_html($this->id) ?>_dummy_secret_key").val("<?php echo esc_html($this->generateStarChar(strlen($this->get_option('secret_key')))); ?>");
-        $("#woocommerce_<?php echo esc_html($this->id) ?>_dummy_api_key_dev").val("<?php echo esc_html($this->generateStarChar(strlen($this->get_option('api_key_dev')))); ?>");
         $("#woocommerce_<?php echo esc_html($this->id) ?>_dummy_secret_key_dev").val("<?php echo esc_html($this->generateStarChar(strlen($this->get_option('secret_key_dev')))); ?>");
     });
 </script>

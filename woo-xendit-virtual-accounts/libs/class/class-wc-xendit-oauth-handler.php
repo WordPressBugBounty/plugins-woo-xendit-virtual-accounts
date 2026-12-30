@@ -16,22 +16,6 @@ if (!defined('ABSPATH')) {
 class WC_Xendit_Oauth_Handler
 {
     /**
-     * WC_Xendit_Payment_Session_Gateway (or compatible mock) used to update public keys.
-     * Injected to allow unit-testing without the real singleton.
-     *
-     * @var object|null
-     */
-    private $invoice;
-
-    /**
-     * @param object|null $invoice  Optional invoice instance for DI / testing.
-     */
-    public function __construct($invoice = null)
-    {
-        $this->invoice = $invoice;
-    }
-
-    /**
      * Process the decoded OAuth webhook payload.
      *
      * @param  array $raw_data  Decoded JSON body from the request.
@@ -45,14 +29,12 @@ class WC_Xendit_Oauth_Handler
             WC_Xendit_PG_Logger::log(
                 '[XenditOAuth] callback received'
                 . ' | has_oauth_data=' . (empty($raw_data['oauth_data']) ? 'false' : 'true')
-                . ' | has_public_key_dev=' . (empty($raw_data['public_key_dev']) ? 'false' : 'true')
-                . ' | has_public_key_prod=' . (empty($raw_data['public_key_prod']) ? 'false' : 'true')
                 . ' | has_validate_key=' . (isset($raw_data['oauth_data']['validate_key']) && !empty($raw_data['oauth_data']['validate_key']) ? 'true' : 'false')
                 . ' | business_id=' . ($raw_data['oauth_data']['business_id'] ?? 'missing')
                 . ' | has_error_code=' . (isset($raw_data['error_code']) ? 'true' : 'false')
             );
 
-            if (empty($raw_data['oauth_data']) || empty($raw_data['public_key_dev']) || empty($raw_data['public_key_prod'])) {
+            if (empty($raw_data['oauth_data'])) {
                 throw new Exception("INVALID_OAUTH_RESPONSE", 1);
             }
 
@@ -94,11 +76,6 @@ class WC_Xendit_Oauth_Handler
 
                 WC_Xendit_Oauth::updateXenditOAuth($response);
 
-                $this->get_invoice()->update_public_keys(
-                    $response['public_key_prod'],
-                    $response['public_key_dev']
-                );
-
                 WC_Xendit_PG_Logger::log(
                     '[XenditOAuth] OAuth saved successfully'
                     . ' | business_id=' . ($response['oauth_data']['business_id'] ?? 'unknown')
@@ -126,12 +103,7 @@ class WC_Xendit_Oauth_Handler
                 case 'INVALID_OAUTH_RESPONSE':
                     WC_Xendit_PG_Logger::log(
                         '[XenditOAuth] INVALID_OAUTH_RESPONSE'
-                        . ' | missing_fields='
-                        . implode(',', array_filter([
-                            empty($raw_data['oauth_data'])    ? 'oauth_data'    : null,
-                            empty($raw_data['public_key_dev']) ? 'public_key_dev' : null,
-                            empty($raw_data['public_key_prod']) ? 'public_key_prod' : null,
-                        ]))
+                        . ' | missing_fields=oauth_data'
                     );
                     return [
                         'status_code' => 400,
@@ -170,19 +142,5 @@ class WC_Xendit_Oauth_Handler
         update_option(WC_Xendit_Oauth::GATEWAY_SETTINGS_OPTION, $settings);
 
         WC_Xendit_Oauth::clearMerchantCache();
-    }
-
-    /**
-     * Returns the injected invoice instance, or falls back to the real singleton.
-     *
-     * @return object
-     */
-    private function get_invoice()
-    {
-        if ($this->invoice === null) {
-            $this->invoice = WC_Xendit_Payment_Session_Gateway::instance();
-        }
-
-        return $this->invoice;
     }
 }

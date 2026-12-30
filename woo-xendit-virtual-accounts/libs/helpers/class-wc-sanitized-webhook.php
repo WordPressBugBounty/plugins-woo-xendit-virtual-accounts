@@ -54,8 +54,6 @@ class WC_Xendit_Sanitized_Webhook {
         }
 
         $webhook = array(
-            'public_key_dev' => self::safe_sanitize($data, 'public_key_dev'),
-            'public_key_prod' => self::safe_sanitize($data, 'public_key_prod'),
             'expiry_date' => self::safe_sanitize($data, 'expiry_date'),
             'oauth_data' => $oauth_data
         );

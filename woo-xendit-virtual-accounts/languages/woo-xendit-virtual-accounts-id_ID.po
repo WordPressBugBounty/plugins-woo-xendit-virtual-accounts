@@ -52,15 +52,6 @@ msgstr "Test Environment"
 msgid "Enable Test Environment - Please uncheck for processing real transaction"
 msgstr "Aktifkan Test Environment - Jangan dicentang untuk memproses transaksi riil"
 
-msgid "Xendit Public API Key"
-msgstr "Xendit Public API Key"
-
-msgid "Test public API key from Xendit. Found <a href=\"https://dashboard.xendit.co/settings/developers#api-keys\" target=\"_blank\">here</a>"
-msgstr "Test public API Key dari Xendit. Temukan <a href=\"https://dashboard.xendit.co/settings/developers#api-keys\" target=\"_blank\">disini</a>"
-
-msgid "Live public API key from Xendit. Found <a href=\"https://dashboard.xendit.co/settings/developers#api-keys\" target=\"_blank\">here</a>"
-msgstr "Live public API Key dari Xendit. Temukan <a href=\"https://dashboard.xendit.co/settings/developers#api-keys\" target=\"_blank\">disini</a>"
-
 msgid "Xendit Secret API Key"
 msgstr "Xendit Secret API Key"
 

@@ -23,23 +23,9 @@ $xendit_gateway_settings = array(
         'default' => 'no',
     ),
 
-    'dummy_api_key' => array(
-        'class' => 'xendit_live',
-        'title' => esc_html__('Xendit Public API Key', 'woo-xendit-virtual-accounts') . '<br/>[' . esc_html__('Live Mode', 'woo-xendit-virtual-accounts'). ']',
-        'type' => 'password',
-        'default' => esc_html('****'),
-    ),
-
     'dummy_secret_key' => array(
         'class' => 'xendit_live',
         'title' => esc_html__('Xendit Secret API Key', 'woo-xendit-virtual-accounts') . '<br/>[' . esc_html__('Live Mode', 'woo-xendit-virtual-accounts') . ']',
-        'type' => 'password',
-        'default' => esc_html('****'),
-    ),
-
-    'dummy_api_key_dev' => array(
-        'class' => 'xendit_dev',
-        'title' => esc_html__('Xendit Public API Key', 'woo-xendit-virtual-accounts') . '<br/>[' . esc_html__('Test Mode', 'woo-xendit-virtual-accounts') . ']',
         'type' => 'password',
         'default' => esc_html('****'),
     ),

@@ -17,9 +17,6 @@ class WC_Xendit_PG_API
     /** @var mixed|string $secret_api_key */
     protected $secret_api_key;
 
-    /** @var mixed|string $public_api_key */
-    protected $public_api_key;
-
     /** @var mixed|string $for_user_id */
     protected $for_user_id;
 
@@ -47,8 +44,6 @@ class WC_Xendit_PG_API
         // old API keys are not deleted from DB but are hidden & no longer editable from settings
         $this->secret_api_key   = $this->developmentmode == 'yes'
             ? ($main_settings['secret_key_dev'] ?? '') : ($main_settings['secret_key'] ?? '');
-        $this->public_api_key   = $this->developmentmode == 'yes'
-            ? ($main_settings['api_key_dev'] ?? '') : ($main_settings['api_key'] ?? '');
 
         $this->for_user_id      = $main_settings['on_behalf_of'] ?? '';
 
@@ -219,12 +214,11 @@ class WC_Xendit_PG_API
     /**
      * Default Header
      *
-     * @param $usePublicKey
      * @param $version
      * @return array
      * @throws Exception
      */
-    public function defaultHeader($usePublicKey = false, $version = '')
+    public function defaultHeader($version = '')
     {
         $default_header = array(
             'content-type' => 'application/json',
@@ -232,57 +226,53 @@ class WC_Xendit_PG_API
             'x-plugin-version' => WC_XENDIT_PG_VERSION
         );
 
-        if ($usePublicKey) { // prioritize use of public key than oauth data for CC requests
-            $default_header['Authorization'] = 'Basic '.base64_encode($this->public_api_key.':');
-        } else {
-            if (!empty($this->oauth_data['refresh_token'])) {
-                $access_token = null;
+        if (!empty($this->oauth_data['refresh_token'])) {
+            $access_token = null;
 
-                // 1. Instance cache — reuse within the same PHP request
-                if (!empty($this->cached_access_token)
-                    && !empty($this->cached_token_expires_at)
-                    && strtotime($this->cached_token_expires_at) > time()) {
-                    $access_token = $this->cached_access_token;
-                }
-                // 2. Stored token is still valid — skip the HTTP call
-                elseif (!empty($this->oauth_data['access_token'])
-                    && !empty($this->oauth_data['expires_at'])
-                    && strtotime($this->oauth_data['expires_at']) > time()) {
-                    $access_token = $this->oauth_data['access_token'];
-                    $this->cached_access_token     = $access_token;
-                    $this->cached_token_expires_at = $this->oauth_data['expires_at'];
-                }
-                // 3. Token is expired or missing — fetch a new one
-                else {
-                    $oauthBody = array(
-                        "oauth_data" => $this->oauth_data,
-                        "platform"   => "WOOCOMMERCE"
-                    );
-                    $oauth = $this->getAccessToken($oauthBody);
-
-                    $access_token = $oauth['access_token'];
-
-                    // Merge all fields returned by the token endpoint into oauth_data
-                    foreach (['access_token', 'refresh_token', 'expires_at', 'token_type', 'scope'] as $field) {
-                        if (!empty($oauth[$field])) {
-                            $this->oauth_data[$field] = $oauth[$field];
-                        }
-                    }
-
-                    // Persist the refreshed token back to DB
-                    $this->persistOAuthData();
-
-                    // Warm the instance cache
-                    $this->cached_access_token     = $access_token;
-                    $this->cached_token_expires_at = $this->oauth_data['expires_at'] ?? null;
-                }
-
-                $default_header['authorization-type'] = "OAuth";
-                $default_header['Authorization']      = 'Bearer '.$access_token;
-            } else {
-                $default_header['authorization-type'] = "ApiKey";
-                $default_header['Authorization'] = 'Basic '.base64_encode($this->secret_api_key.':');
+            // 1. Instance cache — reuse within the same PHP request
+            if (!empty($this->cached_access_token)
+                && !empty($this->cached_token_expires_at)
+                && strtotime($this->cached_token_expires_at) > time()) {
+                $access_token = $this->cached_access_token;
             }
+            // 2. Stored token is still valid — skip the HTTP call
+            elseif (!empty($this->oauth_data['access_token'])
+                && !empty($this->oauth_data['expires_at'])
+                && strtotime($this->oauth_data['expires_at']) > time()) {
+                $access_token = $this->oauth_data['access_token'];
+                $this->cached_access_token     = $access_token;
+                $this->cached_token_expires_at = $this->oauth_data['expires_at'];
+            }
+            // 3. Token is expired or missing — fetch a new one
+            else {
+                $oauthBody = array(
+                    "oauth_data" => $this->oauth_data,
+                    "platform"   => "WOOCOMMERCE"
+                );
+                $oauth = $this->getAccessToken($oauthBody);
+
+                $access_token = $oauth['access_token'];
+
+                // Merge all fields returned by the token endpoint into oauth_data
+                foreach (['access_token', 'refresh_token', 'expires_at', 'token_type', 'scope'] as $field) {
+                    if (!empty($oauth[$field])) {
+                        $this->oauth_data[$field] = $oauth[$field];
+                    }
+                }
+
+                // Persist the refreshed token back to DB
+                $this->persistOAuthData();
+
+                // Warm the instance cache
+                $this->cached_access_token     = $access_token;
+                $this->cached_token_expires_at = $this->oauth_data['expires_at'] ?? null;
+            }
+
+            $default_header['authorization-type'] = "OAuth";
+            $default_header['Authorization']      = 'Bearer '.$access_token;
+        } else {
+            $default_header['authorization-type'] = "ApiKey";
+            $default_header['Authorization'] = 'Basic '.base64_encode($this->secret_api_key.':');
         }
 
         if (!empty($version)) {
